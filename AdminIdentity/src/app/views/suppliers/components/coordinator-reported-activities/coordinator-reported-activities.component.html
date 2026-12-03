@@ -1,0 +1,134 @@
+<main class="d-flex flex-column">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>ספק</b> פעילויות שבוצעו לרכז - <u>{{coordintor?.FullName}}</u></h2>
+        </div>
+        <div>
+            <button mat-raised-button color="primary" routerLink="/supplier/stocks" class="align-self-center">
+                ריכוז פעילויות<mat-icon class="me-2">local_shipping</mat-icon>
+            </button>
+            <button [disabled]="currentStock" mat-raised-button color="primary" (click)="onCreateStock()"
+                class="align-self-center mx-3">
+                יצירת מלאי לשידור <mat-icon class="me-2">inventory</mat-icon>
+            </button>
+            <button mat-raised-button color="primary" class="align-self-center"
+                routerLink="/supplier/reported-activities">
+                חזרה להעברת פעילויות לתשלום <mat-icon class="me-2">checklist_rtl</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <mat-form-field class="w-25">
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+        </mat-form-field>
+        <div>
+            <mat-form-field class="ms-3">
+                <input matInput [matDatepicker]="picker" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="סינון מתאריך" [(ngModel)]="appCtx.FilterStartDate">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field>
+                <input matInput [matDatepicker]="picker1" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="עד תאריך" [(ngModel)]="appCtx.FilterEndDate">
+                <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker1></mat-datepicker>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="ReportedActivityDS" class="mat-elevation-z8" matSort>
+            <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef>
+                    בחירה
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <mat-checkbox>
+                    </mat-checkbox>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>מס'</th>
+                <td mat-cell *matCellDef="let element"> {{element.Id}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActivityName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>פעילות</th>
+                <td mat-cell *matCellDef="let element"> {{element?.Activity?.Name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך</th>
+                <td mat-cell *matCellDef="let element">{{element.Date | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Stock">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>מאגר</th>
+                <td mat-cell *matCellDef="let element"> {{element?.StockName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActualParticipants">
+                <th mat-header-cell *matHeaderCellDef class="text-center">מספר משתתפים</th>
+                <td mat-cell *matCellDef="let element" class="text-center"> {{element.ActualParticipants}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsPaymentConfirm">
+                <th mat-header-cell *matHeaderCellDef class="text-center">סטאטוס העברה לתשלום</th>
+                <td mat-cell *matCellDef="let element" [ngSwitch]="element.StatusId" class="text-center">
+                    <mat-icon [style.color]="'red'" *ngSwitchCase="5007">credit_card_off</mat-icon>
+                    <mat-icon [style.color]="'red'" *ngSwitchCase="5009">credit_card_off</mat-icon>
+                    <mat-icon [style.color]="'green'" *ngSwitchCase="5006">credit_score</mat-icon>
+                    <mat-icon *ngSwitchCase="5005">hourglass_top</mat-icon>
+                    <mat-icon *ngSwitchCase="5004">hourglass_top</mat-icon>
+                    <mat-icon *ngSwitchDefault></mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsRepeat">
+                <th mat-header-cell *matHeaderCellDef class="text-center">פעילות חוזרת</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <mat-icon>{{element.IsRepeat ? 'recycling' : 'clear'}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined ms-3">filter_alt</mat-icon>
+                    <span>פעולות</span>
+                </th>
+                <td mat-cell *matCellDef="let row">
+
+                    <button mat-icon-button [matMenuTriggerFor]="menu" (click)="onOpenMenu()">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onViewActivity(row)">
+                            <mat-icon>visibility</mat-icon>
+                            <span>צפיה</span>
+                        </button>
+                        <button mat-menu-item (click)="onPaymentTranfer(row)"
+                            [disabled]="row.StatusId >= 5004 || !currentStock">
+                            <mat-icon>add_card</mat-icon>
+                            <span>מאושר להעברה למאגר</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

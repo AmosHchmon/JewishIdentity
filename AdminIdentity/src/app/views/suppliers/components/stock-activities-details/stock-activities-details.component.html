@@ -1,0 +1,131 @@
+<main class="d-flex flex-column">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>ספק - </b>אישור פעילויות לתשלום</h2>
+        </div>
+    </div>
+    <div class="w-fit-content">
+        <app-activity-conditions [ConnectionActivityId]="connectionActivityId"
+            (ConditionsList)="activityConditions = $event">
+
+        </app-activity-conditions>
+    </div>
+
+    <div class="serach-panel d-flex justify-content-between align-items-baseline my-3">
+        <mat-form-field class="w-33">
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+        </mat-form-field>
+
+        <div>
+            <button mat-raised-button color="primary" class="align-self-center" routerLink="/supplier/stock-activities"
+                [queryParams]="{'id':appCtx.StockId}">
+                חזרה לריכוז פעילויות <mat-icon class="me-2">checklist_rtl</mat-icon>
+            </button>
+        </div>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="ReportedActivityDS" class="mat-elevation-z8" matSort>
+            <ng-container matColumnDef="Id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>מס'</th>
+                <td mat-cell *matCellDef="let element"> {{element.Id}} </td>
+                <td mat-footer-cell class="fw-bold" *matFooterCellDef> סה"כ </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActivityName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>פעילות</th>
+                <td mat-cell *matCellDef="let element"> {{element?.Activity?.Name}} </td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך</th>
+                <td mat-cell *matCellDef="let element">{{element.Date | date: 'dd/MM/yyyy'}} </td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <ng-container matColumnDef="StartTime">
+                <th mat-header-cell *matHeaderCellDef class="text-center">שעת התחלה</th>
+                <td mat-cell *matCellDef="let element" class="text-center">{{element.StartTime}}</td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Duration">
+                <th mat-header-cell *matHeaderCellDef class="text-center">משך זמן פעילות</th>
+                <td mat-cell *matCellDef="let element"
+                    [style.color]="isConditionValid(4001,element.Duration) ? 'green' : 'red'"
+                    class="text-center condition">{{element.Duration}}</td>
+                    <td mat-footer-cell *matFooterCellDef>  </td>
+                </ng-container>
+
+            <ng-container matColumnDef="UnitCost">
+                <th mat-header-cell *matHeaderCellDef class="text-center">מחיר ליחידה</th>
+                <td mat-cell *matCellDef="let element" class="text-center">{{element.UnitCost}}</td>
+                <td mat-footer-cell class="text-center fw-bold" *matFooterCellDef> {{getTotalCost()}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActualParticipants">
+                <th mat-header-cell *matHeaderCellDef class="text-center">מספר משתתפים</th>
+                <td mat-cell *matCellDef="let element"
+                    [style.color]="isConditionValid(4002,element.ActualParticipants) ? 'green' : 'red'"
+                    class="text-center condition"> {{element.ActualParticipants}} </td>
+                    <td mat-footer-cell *matFooterCellDef>  </td>
+                </ng-container>
+
+            <ng-container matColumnDef="IsPaymentConfirm">
+                <th mat-header-cell *matHeaderCellDef class="text-center">סטאטוס אישור תשלום</th>
+                <td mat-cell *matCellDef="let element" [ngSwitch]="element.StatusId" class="text-center">
+                    <mat-icon [style.color]="'red'" *ngSwitchCase="5007">credit_card_off</mat-icon>
+                    <mat-icon [style.color]="'red'" *ngSwitchCase="5009">credit_card_off</mat-icon>
+                    <mat-icon [style.color]="'green'" *ngSwitchCase="5006">credit_score</mat-icon>
+                    <mat-icon [style.color]="'orange'" *ngSwitchCase="5008">card_giftcard</mat-icon>
+                    <mat-icon *ngSwitchCase="5005">hourglass_top</mat-icon>
+                    <mat-icon *ngSwitchDefault></mat-icon>
+                </td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onUpdateActivity(row)" [hidden]="viewMode">
+                            <mat-icon>mode_edit</mat-icon>
+                            <span>עריכה</span>
+                        </button>
+                        <button mat-menu-item (click)="onViewActivity(row)">
+                            <mat-icon>visibility</mat-icon>
+                            <span>צפיה</span>
+                        </button>
+                        <button mat-menu-item (click)="onDetachedFromStock(row)" [hidden]="viewMode">
+                        <mat-icon>delete</mat-icon>
+                        <span>הסרה מהמאגר</span>
+                    </button>
+                    </mat-menu>
+                </td>
+                <td mat-footer-cell *matFooterCellDef>  </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;" role="button" class="element-row">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+            <tr mat-footer-row *matFooterRowDef="displayColumns"></tr>
+
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

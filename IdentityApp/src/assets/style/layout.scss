@@ -1,0 +1,24 @@
+
+
+app-layout-container,
+app-top-menu,
+app-launch-menu {
+  overflow-x: hidden;
+}
+
+mat-icon {
+  font-size: 2.5rem !important;
+  height: 2.5rem !important;
+  width: 2.5rem !important;
+  color: #328da4;
+}
+
+app-launch-menu.hide{
+  display: none;
+  bottom: 0px;
+}
+
+app-content.hide{
+  bottom: 0px;
+}
+

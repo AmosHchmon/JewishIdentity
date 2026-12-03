@@ -1,0 +1,148 @@
+<main class="d-flex flex-column">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>ספק</b> פעילויות לרכז - <u>{{coordintor?.FullName}}</u></h2>
+        </div>
+        <button mat-raised-button color="primary" class="me-3 align-self-center"
+            routerLink="/supplier/approved-activities">
+            חזרה לתוכנית עבודה <mat-icon class="me-2">event_available</mat-icon>
+        </button>
+    </div>
+
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <div class="w-50">
+            <mat-form-field class="w-50">
+                <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+            </mat-form-field>
+            <button mat-raised-button color="primary" class="me-3" (click)="onConfirmAll()">
+                אישור גורף <mat-icon class="me-2">playlist_add_check</mat-icon>
+            </button>
+        </div>
+        <div>
+            <mat-form-field class="ms-3">
+                <input matInput [matDatepicker]="picker" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="סינון מתאריך" [(ngModel)]="appCtx.FilterStartDate">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field>
+                <input matInput [matDatepicker]="picker1" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="עד תאריך" [(ngModel)]="appCtx.FilterEndDate">
+                <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker1></mat-datepicker>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="ReportedActivityDS" multiTemplateDataRows class="mat-elevation-z8" matSort>
+            <ng-container matColumnDef="expand">
+                <th mat-header-cell *matHeaderCellDef style="width: 70px;" mat-sort-header>
+                    <mat-icon>expand_circle_down</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                    <mat-icon>{{element.Expanded ? 'expand_less' : 'expand_more'}}</mat-icon>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-checkbox (change)="$event ? toggleAllRows($event) : null"
+                        [checked]="selectionRows.hasValue() && isAllSelected()"
+                        [indeterminate]="selectionRows.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <mat-checkbox (click)="$event.stopPropagation()" [disabled]="row.StatusId != 5001"
+                        (change)="$event ? selectionRows.toggle(row) : null"
+                        [checked]="row.StatusId == 5001 && selectionRows.isSelected(row)">
+                    </mat-checkbox>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>מס'</th>
+                <td mat-cell *matCellDef="let element"> {{element.Id}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActivityName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>פעילות</th>
+                <td mat-cell *matCellDef="let element"> {{element?.Activity?.Name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך</th>
+                <td mat-cell *matCellDef="let element">{{element.Date | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsDone">
+                <th mat-header-cell *matHeaderCellDef class="text-center">פעילות התקיימה</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <mat-icon>{{element.IsDone ? 'check_circle' : 'pending_actions'}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsRepeat">
+                <th mat-header-cell *matHeaderCellDef class="text-center">פעילות חוזרת</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <mat-icon>{{element.IsRepeat ? 'recycling' : 'clear'}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+            <ng-container matColumnDef="expandedDetail">
+                <td mat-cell *matCellDef="let element" [attr.colspan]="displayColumns.length">
+                    <div class="element-detail ps-5" [@detailExpand]="element.Expanded ? 'expanded' : 'collapsed'">
+                        <div>
+                            <label>תיאור:</label>
+                            <span>{{element.Description}}</span>
+                        </div>
+                        <div>
+                            <label>מיקום:</label>
+                            <span>{{element.Location}}</span>
+                        </div>
+                        <div>
+                            <label>שעת התחלה:</label>
+                            <span>{{element.StartTime}}</span>
+                        </div>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onUpdateActivity(row)">
+                            <mat-icon>mode_edit</mat-icon>
+                            <span>עריכה</span>
+                        </button>
+                        <button mat-menu-item (click)="onWorkplanConfirm(row)" [disabled]="row.StatusId != 5001">
+                            <mat-icon>thumb_up</mat-icon>
+                            <span>מאושר לתכנית עבודה</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;" role="button" class="element-row"
+                [class.expanded-row]="row?.Expanded" (click)="toggleRow(row)">
+            </tr>
+            <tr mat-row *matRowDef="let row; columns: ['expandedDetail']"
+                [class]="row?.Expanded ? 'expanded-row' : 'collapsed-row'" class="detail-row"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

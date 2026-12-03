@@ -1,0 +1,25 @@
+<div class="content">
+  <div class="head text-center">
+    <h6 class="py-3">שלום, {{appCtx?.Member?.FullName}}</h6>
+    <mat-select class="projects" (selectionChange)="onSelectedConnection($event)" placeholder="בחר פרוייקט"
+      [(ngModel)]="appCtx.SupplierConnectionId">
+      <mat-option [value]="">
+        [בחר]
+      </mat-option>
+      <mat-option *ngFor="let item of projects" [value]="item.Id">
+        {{item.ProjectName}}
+      </mat-option>
+    </mat-select>
+  </div>
+
+  <div class="text-center">
+    <div *ngFor="let item of cubeItems" [style.background-color]="item.bgcolor" class="cube-item">
+      <!-- <span class="app-badge d-md-none" matBadge="4" matBadgeOverlap="false" [hidden]="!item.isBadge"
+        matBadgePosition="above after" matBadgeSize="medium"></span> -->
+      <div class="d-flex flex-column align-items-center cube-item-content" (click)="onRouteCube(item.url)">
+        <img [src]="item.imagePath" alt="">
+        <span>{{item.name}}</span>
+      </div>
+    </div>
+  </div>
+</div>

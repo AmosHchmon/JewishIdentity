@@ -1,0 +1,100 @@
+<main class="d-flex flex-column col-12">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>ספק שיבוץ רכזים</b> פרוייקט {{connectionDetails.ProjectName}} - {{connectionDetails.Status}}</h2>
+        </div>
+        <button mat-raised-button color="primary" class="me-3 align-self-center"
+            routerLink="/supplier/supplier-project">
+            חזרה לרשימת פרויקטים <mat-icon class="me-2">view_list</mat-icon>
+        </button>
+    </div>
+    <div class="list mt-3">
+        <div class="d-flex justify-content-end">
+            <button mat-raised-button color="primary" class="mb-3" (click)="onAddCoordinator()">
+                הוספת רכז <mat-icon>person_add</mat-icon>
+            </button>
+        </div>
+        <table mat-table [dataSource]="activitiesDS" #activitySort="matSort" matSort>
+
+            <ng-container matColumnDef="ActivityName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> סוג פעילות </th>
+                <td mat-cell *matCellDef="let element"> {{element.ActivityName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="UnitCost">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> מחיר (יחידה) </th>
+                <td mat-cell *matCellDef="let element"> {{element.UnitCost}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudget">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> תקציב כולל</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudget}} </td>
+            </ng-container>
+
+            <!-- <ng-container matColumnDef="Total">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> סה"כ </th>
+                <td mat-cell *matCellDef="let element"> {{element.UnitQuentity * element.UnitCost}} </td>
+            </ng-container> -->
+
+            <ng-container matColumnDef="Used">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> ביצוע </th>
+                <td mat-cell *matCellDef="let element"> {{element.Used}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Remind">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> יתרה </th>
+                <td mat-cell *matCellDef="let element"> {{element.Remind}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="coordinators">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> רכזים </th>
+                <td mat-cell *matCellDef="let element">
+                    <mat-form-field appearance="fill" class="w-100">
+                        <mat-select name="coordinators" placeholder="רכזים" #select [value]="element.Coordinators"
+                            (openedChange)="onOpenedChange($event,element)" (selectionChange)="onChange($event,element)"
+                            (closed)="onSelectionChanged(element)" multiple>
+                            <mat-option [value]="0" #matAllOption (click)="onToggleSelection($event)">
+                                [הכל]</mat-option>
+                            <mat-option *ngFor="let item of projectCoordinators" [value]="item.MemberId">
+                                {{item.FullName}}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onUpdateActivity(row,false)">
+                            <mat-icon>mode_edit</mat-icon>
+                            <span>עריכה</span>
+                        </button>
+                        <button mat-menu-item (click)="onUpdateActivity(row,true)">
+                            <mat-icon>visibility</mat-icon>
+                            <span>צפיה</span>
+                        </button>
+                        <button mat-menu-item (click)="onDeleteActivity(row)">
+                            <mat-icon>delete</mat-icon>
+                            <span>מחיקה</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="activityDisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: activityDisplayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator #activityPaginator [pageSizeOptions]="[10, 15]" showFirstLastButtons></mat-paginator>
+
+    </div>
+</main>

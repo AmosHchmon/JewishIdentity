@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  position: absolute;
+    top: 50px;
+    bottom: 70px;
+    width: 100%;
+  height: auto;
+  overflow-y: auto;
+  height: 100%;
+}
+
+
+main {
+  width: 100%;
+  height: 100%;
+  // overflow: auto;
+  margin-top: 20px;
+  background-color: white;
+}
+
+@media screen and (min-width: 992px) {
+  main{
+    height: auto;
+  }
+
+  :host {
+      bottom: auto;
+  }
+
+  :host.hide {
+      background-color: #115c6c;
+  }
+}

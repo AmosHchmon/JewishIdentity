@@ -1,0 +1,21 @@
+tr:nth-child(even) {
+    background: #CCC
+}
+
+tr:nth-child(odd) {
+    background: #FFF
+}
+
+td,th{
+    border: solid;
+    border-collapse: collapse;
+}
+
+tr th{
+    background-color: #aac5e7;
+}
+
+mat-icon.delete{
+    cursor: pointer;
+}
+

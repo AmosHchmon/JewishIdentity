@@ -1,0 +1,54 @@
+<form class="d-flex flex-column h-100 ">
+    <h1 mat-dialog-title>{{data.object?.Id ? 'עדכון' : 'הוספת'}} משתמש</h1>
+    <div mat-dialog-content class="d-flex flex-column justify-content-around h-75">
+        <mat-form-field>
+            <input matInput name="userName" #userName="ngModel" minlength="5" maxlength="10" pattern="[a-z0-9]{5,10}"
+                [(ngModel)]="data.object.UserName" placeholder="שם משתמש" maxlength="100" required>
+                <mat-error *ngIf="userName.hasError('required')">
+                    {{validationMsg.required}}
+                </mat-error>
+            <mat-error *ngIf="userName.hasError('pattern')">
+                "יש להזין ערך 5-10 אותיות באנגלית/מספרים"
+            </mat-error>
+        </mat-form-field>
+        <mat-form-field>
+            <input matInput required name="fullName" #fullName="ngModel" [(ngModel)]="data.object.FullName"
+                placeholder="שם מלא" maxlength="100">
+            <mat-error *ngIf="fullName.hasError('required')">
+                {{validationMsg.required}}
+            </mat-error>
+        </mat-form-field>
+        <mat-checkbox name="isActive" #isActive="ngModel" [(ngModel)]="data.object.IsActive">
+            האם פעיל
+        </mat-checkbox>
+        <mat-form-field>
+            <mat-select placeholder="תפקיד" name="memberType" #memberType="ngModel"
+                [(ngModel)]="data.object.MemberTypeId">
+                <mat-option *ngFor="let item of memberTypes" [value]="item.Key">
+                    {{item.Text}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+            <input matInput required name="mail" #mail="ngModel" [(ngModel)]="data.object.Mail" placeholder="דוא''ל">
+            <mat-error *ngIf="mail.hasError('required')">
+                {{validationMsg.required}}
+            </mat-error>
+        </mat-form-field>
+        <mat-form-field>
+            <input matInput name="phoneNumber" #phoneNumber="ngModel" [(ngModel)]="data.object.PhoneNumber"
+                maxlength="10" pattern="[0-9]{10}" placeholder="טלפון נייד (10 ספרות)">
+            <mat-error *ngIf="phoneNumber.hasError('pattern')">
+                "יש להזין מספרים בלבד"
+            </mat-error>
+        </mat-form-field>
+    </div>
+    <div mat-dialog-actions class="d-flex flex-row justify-content-end pb-3">
+        <button mat-fab color="primary" class="ms-2" mat-dialog-close>
+            <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+        </button>
+        <button mat-fab color="primary" (form.valid.event)="onItemSave()">
+            <mat-icon aria-label="icon-button with icon">save</mat-icon>
+        </button>
+    </div>
+</form>

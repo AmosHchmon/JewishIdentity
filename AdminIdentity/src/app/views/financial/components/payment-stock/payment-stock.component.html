@@ -1,0 +1,179 @@
+<main class="d-flex flex-column">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>חשבות - </b>אישור פעילויות לתשלום</h2>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between">
+        <app-connection-details-panel [supplierConnectionId]="appCtx.SupplierConnectionId">
+        </app-connection-details-panel>
+        <app-activity-conditions [ConnectionActivityId]="connectionActivityId"
+            (ConditionsList)="activityConditions = $event">
+
+        </app-activity-conditions>
+    </div>
+
+
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+
+        <mat-form-field class="w-33">
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+        </mat-form-field>
+
+        <div class="d-flex">
+            <button mat-raised-button color="primary" class="align-self-center" [disabled]="viewMode"
+                (click)="onConfirmAll()">
+                אישור גורף <mat-icon class="me-2">done_all</mat-icon>
+            </button>
+            <button mat-raised-button color="primary" class="mx-3 align-self-center"
+                routerLink="/financial/activities-stock" [queryParams]="{'id':appCtx.StockId}">
+                חזרה לריכוז פעילויות <mat-icon class="me-2">checklist_rtl</mat-icon>
+            </button>
+        </div>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="ReportedActivityDS" multiTemplateDataRows class="mat-elevation-z8" matSort>
+            <!-- <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-checkbox (change)="$event ? toggleAllRows($event) : null" [disabled]="viewMode"
+                        [checked]="selectionRows.hasValue() && isAllSelected()"
+                        [indeterminate]="selectionRows.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <mat-checkbox (click)="$event.stopPropagation()" [disabled]="row.StatusId > 5005 || viewMode"
+                        (change)="$event ? selectionRows.toggle(row) : null"
+                        [checked]="row.StatusId == 5005 && selectionRows.isSelected(row)">
+                    </mat-checkbox>
+                </td>
+            </ng-container> -->
+            <ng-container matColumnDef="expand">
+                <th mat-header-cell *matHeaderCellDef style="width: 70px;" mat-sort-header>
+                    <mat-icon>expand_circle_down</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                    <mat-icon>{{element.Expanded ? 'expand_less' : 'expand_more'}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>מס'</th>
+                <td mat-cell *matCellDef="let element"> {{element.Id}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActivityName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>פעילות</th>
+                <td mat-cell *matCellDef="let element"> {{element?.Activity?.Name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך</th>
+                <td mat-cell *matCellDef="let element">{{element.Date | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="StartTime">
+                <th mat-header-cell *matHeaderCellDef class="text-center">שעת התחלה</th>
+                <td mat-cell *matCellDef="let element" class="text-center">{{element.StartTime}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="Duration">
+                <th mat-header-cell *matHeaderCellDef class="text-center">משך זמן פעילות</th>
+                <td mat-cell *matCellDef="let element"
+                    [style.color]="isConditionValid(4001,element.Duration) ? 'green' : 'red'"
+                    class="text-center condition">{{element.Duration}}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="ActualParticipants">
+                <th mat-header-cell *matHeaderCellDef class="text-center">מספר משתתפים</th>
+                <td mat-cell *matCellDef="let element"
+                    [style.color]="isConditionValid(4002,element.ActualParticipants) ? 'green' : 'red'"
+                    class="text-center condition"> {{element.ActualParticipants}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsAccountantValidated">
+                <th mat-header-cell *matHeaderCellDef class="text-center">נבדק מדגמית</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <mat-icon [style.color]="'orange'">{{element.IsAccountantValidated ? 'verified' : ''}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsAccountantConfirmed">
+                <th mat-header-cell *matHeaderCellDef class="text-center">אושר גורף</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                    <mat-icon [style.color]="'orange'">{{element.IsAccountantConfirmed ? 'done_all' : ''}}</mat-icon>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="IsPaymentConfirm">
+                <th mat-header-cell *matHeaderCellDef class="text-center">סטאטוס אישור תשלום</th>
+                <td mat-cell *matCellDef="let element" [ngSwitch]="element.StatusId" class="text-center">
+                    <mat-icon [style.color]="'red'" *ngSwitchCase="5009">credit_card_off</mat-icon>
+                    <mat-icon [style.color]="'green'" *ngSwitchCase="5006">credit_score</mat-icon>
+                    <mat-icon [style.color]="'orange'" *ngSwitchCase="5008">card_giftcard</mat-icon>
+                    <mat-icon *ngSwitchCase="5005">hourglass_top</mat-icon>
+                    <mat-icon *ngSwitchDefault></mat-icon>
+                </td>
+            </ng-container>
+
+
+            <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+            <ng-container matColumnDef="expandedDetail">
+                <td mat-cell *matCellDef="let element" [attr.colspan]="displayColumns.length">
+                    <div class="element-detail ps-5" [@detailExpand]="element.Expanded ? 'expanded' : 'collapsed'">
+                        <div>
+                            <label>הערת אישור בהחרגה :</label>
+                            <span> {{element?.ConfirmRemarks}}</span>
+                        </div>
+                        <div>
+                            <label>הערת חשבות לדחיה :</label>
+                            <span> {{element?.RejectRemarks}}</span>
+                        </div>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onViewActivity(row)">
+                            <mat-icon>visibility</mat-icon>
+                            <span>צפיה</span>
+                        </button>
+                        <button mat-menu-item (click)="onPaymentTranfer(row,5006)" [disabled]="!IsEnableUpdate"
+                            [hidden]="viewMode">
+                            <mat-icon [style.color]="'green'">credit_score</mat-icon>
+                            <span>מאושר לתשלום</span>
+                        </button>
+                        <button mat-menu-item (click)="onPaymentTranfer(row,5009)" [disabled]="!IsEnableUpdate"
+                            [hidden]="viewMode">
+                            <mat-icon [style.color]="'red'">credit_card_off</mat-icon>
+                            <span>נדחה מתשלום</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;" role="button" class="element-row"
+                [class.expanded-row]="row?.Expanded" (click)="toggleRow(row)">
+            </tr>
+            <tr mat-row *matRowDef="let row; columns: ['expandedDetail']"
+                [class]="row?.Expanded ? 'expanded-row' : 'collapsed-row'" class="detail-row"></tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

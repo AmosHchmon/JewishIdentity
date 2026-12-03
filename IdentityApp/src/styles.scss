@@ -1,0 +1,33 @@
+/* You can add global styles to this file, and also import other style files */
+
+html,
+body {
+  height: 100% !important;
+  width: 100% !important;
+  overflow-x: hidden;
+
+}
+
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+@import 'material-icons/iconfont/material-icons.css';
+@import "../node_modules/angular-calendar/css/angular-calendar.css";
+@import 'assets/style/layout.scss';
+@import 'assets/style/rtl-support.scss';
+@import 'assets/style/md-custom.scss';
+@import 'assets/style/custom-screens.scss';
+@import 'assets/fonts/md-google-fonts.scss';
+@import '~ngx-toastr/toastr';
+
+div.ngx-mat-timepicker-dialog>mat-dialog-container.mat-dialog-container div[mat-dialog-actions] {
+  justify-content: space-around !important;
+}
+
+.mat-checkbox-inner-container{
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+}
+
+div.mat-menu-panel{
+  background-color: #328da4;
+}

@@ -1,0 +1,299 @@
+<form class="d-flex flex-column col-12" #connectionForm="ngForm" autocomplete="off">
+  <h1 [hidden]="!formMode">ניהול התקשרות</h1>
+  <div class="d-flex justify-content-end mb-3">
+    <div>
+      <button mat-raised-button color="primary" [disabled]="!formMode" (form.valid.event)="onSaveConnectionDetails()">
+        שמירה <mat-icon class="me-2">save</mat-icon>
+      </button>
+      <button mat-raised-button color="primary" class="me-3" [routerLink]="redirectUrl">
+        חזרה לרשימת הפרויקטים <mat-icon class="me-2">view_list</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <div class="d-flex justify-content-between">
+      <mat-form-field class="col-3">
+        <mat-select placeholder="שם פרוייקט" [disabled]="!formMode" name="project" #project="ngModel"
+          [(ngModel)]="connectionDetails.ProjectId" required>
+          <mat-option>בחירה</mat-option>
+          <mat-option *ngFor="let item of projectList" [value]="item.value">
+            {{item.label}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="project.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field class="col-3">
+        <mat-select placeholder="ספק" [disabled]="!formMode" name="supplier" #supplier="ngModel"
+          [(ngModel)]="connectionDetails.SupplierId" required>
+          <mat-option>בחירה</mat-option>
+          <mat-option *ngFor="let item of supplierList" [value]="item.value">
+            {{item.label}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="supplier.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field class="col-3">
+        <mat-select placeholder="מנהל פרוייקט" [disabled]="!formMode" name="manager" #manager="ngModel"
+          [(ngModel)]="connectionDetails.MemberId" required>
+          <mat-option>בחירה</mat-option>
+          <mat-option *ngFor="let item of managerList" [value]="item.value">
+            {{item.label}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="manager.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+    <div class="d-flex justify-content-between">
+      <div class="d-flex col-3">
+        <mat-form-field class="col-12">
+          <input matInput type="text" required name="budgetFrame" #budgetFrame="ngModel" [disabled]="!formMode"
+            [(ngModel)]="connectionDetails.BudgetFrame" currencyMask
+            [options]="{ prefix: '', thousands: ',', decimal: '.',precision :0 }" placeholder="תקציב מסגרת">
+          <mat-error *ngIf="budgetFrame.hasError('required')">
+            {{validationMsg.required}}
+          </mat-error>
+        </mat-form-field>
+        <span class="align-self-center">&#8362;</span>
+      </div>
+      <div class="d-flex col-3">
+        <mat-form-field class="col-12">
+          <input matInput type="text" required name="peakEventBudget" #peakEventBudget="ngModel" [disabled]="!formMode"
+            [(ngModel)]="connectionDetails.PeakEventBudget" currencyMask
+            [options]="{ prefix: '', thousands: ',', decimal: '.',precision :0 }" placeholder="תקציב פעילויות שיא">
+          <mat-error *ngIf="peakEventBudget.hasError('required')">
+            {{validationMsg.required}}
+          </mat-error>
+        </mat-form-field>
+        <span class="align-self-center">&#8362;</span>
+      </div>
+      <div class="d-flex col-3">
+        <mat-form-field class="col-12">
+          <input matInput type="text" name="advertisingMarketingBudget" #advertisingMarketingBudget="ngModel"
+            [disabled]="!formMode" [(ngModel)]="connectionDetails.AdvertisingMarketingBudget" currencyMask
+            [options]="{ prefix: '', thousands: ',', decimal: '.',precision :0 }" placeholder="תקציב פרסום ושיווק">
+          <!-- <mat-error *ngIf="advertisingMarketingBudget.hasError('required')">
+            {{validationMsg.required}}
+          </mat-error> -->
+        </mat-form-field>
+        <span class="align-self-center">&#8362;</span>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between">
+      <mat-form-field class="col-3">
+        <input matInput [matDatepicker]="pickerStart" appConvertTimezone readonly name="startDate"
+          (focus)="pickerStart.open()" [disabled]="!formMode" #startDate="ngModel"
+          placeholder="תאריך התחלת תקופת התקשרות" [(ngModel)]="connectionDetails.StartDate" required>
+        <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
+        <mat-datepicker #pickerStart></mat-datepicker>
+        <mat-error *ngIf="startDate.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field class="col-3">
+        <input matInput [matDatepicker]="pickerEnd" appConvertTimezone name="endDate" (focus)="pickerEnd.open()"
+          readonly [disabled]="!formMode" #endDate="ngModel" placeholder="תאריך סיום תקופת התקשרות"
+          [(ngModel)]="connectionDetails.EndDate" required>
+        <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
+        <mat-datepicker #pickerEnd></mat-datepicker>
+        <mat-error *ngIf="endDate.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+      <div class="col-3 align-self-center">
+        <app-file-upload layout="flex-row" [readonly]="!formMode" [title]="'מסמך התקשרות'"
+          [(FileArray)]="connectionDetails.ConnectionFiles" [multiple]="false" [mimeType]="'application/pdf'">
+        </app-file-upload>
+      </div>
+    </div>
+  </div>
+  <div class="activities mt-3">
+    <div class="d-flex justify-content-end add-button offset-xxl-3 pt-2">
+      <button mat-raised-button [hidden]="tabSelected" color="primary" (form.valid.event)="onAddActivity()"
+        [disabled]="!formMode">
+        הוסף פעילות <mat-icon class="me-2">add_circle</mat-icon>
+      </button>
+      <button mat-raised-button [hidden]="!tabSelected" color="primary" (form.valid.event)="onAddEvent()"
+        [disabled]="!formMode">
+        הוסף אירוע שיא <mat-icon class="me-2">add_circle</mat-icon>
+      </button>
+    </div>
+    <mat-tab-group [(selectedIndex)]="tabSelected">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          פעילויות ({{activitiesList.length}})
+        </ng-template>
+        <table mat-table [dataSource]="activitiesDS" #activitySort="matSort" matSort>
+
+          <ng-container matColumnDef="ActivityName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> סוג פעילות </th>
+            <td mat-cell *matCellDef="let element"> {{element.ActivityName}} </td>
+            <td mat-footer-cell *matFooterCellDef class="total"><b><u>סה"כ</u></b></td>
+          </ng-container>
+
+          <!-- <ng-container matColumnDef="UnitQuentity">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> כמות </th>
+            <td mat-cell *matCellDef="let element"> {{element.UnitQuentity}} </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container> -->
+
+
+          <ng-container matColumnDef="UnitCost">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> מחיר (יחידה) </th>
+            <td mat-cell *matCellDef="let element"> {{element.UnitCost}} </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Total">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תקציב </th>
+            <td mat-cell *matCellDef="let element"> {{element.TotalBudget}} <span
+                class="align-self-center">&#8362;</span> </td>
+            <td mat-footer-cell *matFooterCellDef> {{ActivitiesTotal}} <span class="align-self-center">&#8362;</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Conditions">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תנאים </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-icon (click)="onUpdateActivityConditions(element)" class="filter material-icons-outlined me-3">tune
+              </mat-icon>
+            </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Used">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> ביצוע </th>
+            <td mat-cell *matCellDef="let element"> {{element.UsedBudget}}
+              <span *ngIf="element.UsedBudget" class="align-self-center">&#8362;</span>
+            </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <!-- <ng-container matColumnDef="Remind">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> יתרה </th>
+            <td mat-cell *matCellDef="let element"> {{element.Remind}} </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container> -->
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-icon class="material-icons-outlined">filter_alt</mat-icon>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item [hidden]="!formMode" (click)="onUpdateActivity(row,false)">
+                  <mat-icon>mode_edit</mat-icon>
+                  <span>עריכה</span>
+                </button>
+                <button mat-menu-item (click)="onUpdateActivity(row,true)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>צפיה</span>
+                </button>
+                <button mat-menu-item [hidden]="!formMode" (click)="onDeleteActivity(row)">
+                  <mat-icon>delete</mat-icon>
+                  <span>מחיקה</span>
+                </button>
+              </mat-menu>
+            </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="activityDisplayColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: activityDisplayColumns;">
+          </tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+          </tr>
+          <tr mat-footer-row *matFooterRowDef="activityDisplayColumns"></tr>
+        </table>
+        <mat-paginator #activityPaginator [pageSizeOptions]="[5, 10,15]" showFirstLastButtons></mat-paginator>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          אירועי שיא ({{eventsList.length}})
+        </ng-template>
+        <table mat-table [dataSource]="eventsDS" #eventSort="matSort" matSort>
+
+          <ng-container matColumnDef="PeakEventName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תיאור אירוע </th>
+            <td mat-cell *matCellDef="let element"> {{element.PeakEventName}} </td>
+            <td mat-footer-cell *matFooterCellDef class="total"><b><u>סה"כ</u></b></td>
+          </ng-container>
+
+          <ng-container matColumnDef="Budget">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תקציב </th>
+            <td mat-cell *matCellDef="let element">{{element.Budget}} <span class="align-self-center">&#8362;</span>
+            </td>
+            <td mat-footer-cell *matFooterCellDef> {{EventsTotal}} <span class="align-self-center">&#8362;</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="Used">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> ביצוע </th>
+            <td mat-cell *matCellDef="let element"> {{element.Used}} </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Remind">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> יתרה </th>
+            <td mat-cell *matCellDef="let element"> {{element.Remind}} </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item [hidden]="!formMode" (click)="onUpdateEvent(row,false)">
+                  <mat-icon>mode_edit</mat-icon>
+                  <span>עריכה</span>
+                </button>
+                <button mat-menu-item (click)="onUpdateEvent(row,true)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>צפיה</span>
+                </button>
+                <button mat-menu-item [hidden]="!formMode" (click)="onDeletePeakEvent(row)">
+                  <mat-icon>delete</mat-icon>
+                  <span>מחיקה</span>
+                </button>
+              </mat-menu>
+            </td>
+            <td mat-footer-cell *matFooterCellDef> </td>
+
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="eventDisplayColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: eventDisplayColumns;">
+          </tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+          </tr>
+          <tr mat-footer-row *matFooterRowDef="eventDisplayColumns"></tr>
+
+        </table>
+        <mat-paginator #eventPaginator [pageSizeOptions]="[5, 10,15]" showFirstLastButtons></mat-paginator>
+
+      </mat-tab>
+      <!-- <mat-tab>
+        <ng-template mat-tab-label>
+          פרסום ושיווק
+        </ng-template>
+        <h1>לבדוק מול המנהלת מה המשמעות מבחינת התכנון</h1>
+      </mat-tab> -->
+    </mat-tab-group>
+  </div>
+
+</form>

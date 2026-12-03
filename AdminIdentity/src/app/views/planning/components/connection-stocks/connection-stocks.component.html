@@ -1,0 +1,80 @@
+<main class="d-flex flex-column">
+    <h2><b>מנהלת</b> ריכוז שידורים להתקשרות</h2>
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <mat-form-field class="w-25">
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+        </mat-form-field>
+        <button mat-raised-button color="primary" class="me-3 align-self-center" routerLink="/plan/connection-list">
+            חזרה לרשימת ההתקשרויות <mat-icon class="me-2">view_list</mat-icon>
+        </button>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="supplierStockDS" class="mat-elevation-z8" matSort>
+
+            <ng-container matColumnDef="Name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תיאור</th>
+                <td mat-cell *matCellDef="let element"> {{element.Name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="TotalActivities">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ פעילויות</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalSendActivities}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="SendDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך שליחה</th>
+                <td mat-cell *matCellDef="let element"> {{element.SendDate | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudget">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ לתשלום</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudget}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudgetConfirmed">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ אושר</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudgetConfirmed}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item routerLink="/plan/approve-stock"
+                            [queryParams]="{ id:row.Id,state:row.StatusId >= 6006}">
+                            <mat-icon>inventory</mat-icon>
+                            <span>כניסה למאגר</span>
+                        </button>
+                        <button [disabled]="row.StatusId >= 6004" mat-menu-item (click)="onSendActivityStock(row)">
+                            <mat-icon>checklist_rtl</mat-icon>
+                            <span>העברה לעיון חשבות</span>
+                        </button>
+                        <button [disabled]="row.StatusId != 6005" mat-menu-item (click)="onCompletedStock(row)">
+                            <mat-icon>done_all</mat-icon>
+                            <span>אישור המאגר</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

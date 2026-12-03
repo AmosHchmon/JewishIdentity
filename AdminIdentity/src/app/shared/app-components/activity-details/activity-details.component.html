@@ -1,0 +1,95 @@
+<form class="d-flex flex-column h-100 justify-content-between" dir="rtl">
+  <div>
+    <h3 class="text-center fw-bold">עדכון פעילות</h3>
+    <h4>סטאטוס - {{data.object.Status}}</h4>
+  </div>
+
+
+  <div>
+    <mat-form-field class="col-5">
+      <input matInput type="text" readonly="" [value]="data.object.Activity.Name" placeholder="סוג הפעילות">
+    </mat-form-field>
+  </div>
+
+
+  <div class="d-flex justify-content-between">
+    <mat-form-field class="w-50">
+      <input matInput [matDatepicker]="pickerDate" (focus)="pickerDate.open()" appConvertTimezone name="date"
+        #date="ngModel" placeholder="תאריך פעילות" [(ngModel)]="data.object.Date" readonly required>
+      <mat-datepicker-toggle matSuffix [for]="pickerDate"></mat-datepicker-toggle>
+      <mat-datepicker #pickerDate [disabled]="data.object.Readonly"></mat-datepicker>
+      <mat-error *ngIf="date.hasError('required')">
+      </mat-error>
+    </mat-form-field>
+    <mat-checkbox class="w-50" [disabled]="data.object.Readonly" class="d-flex flex-column justify-content-center"
+      color="primary" name="isRepeat" #isRepeat="ngModel" [(ngModel)]="data.object.IsRepeat">
+      האם פעילות חוזרת</mat-checkbox>
+  </div>
+  <div class="d-flex justify-content-between">
+    <mat-form-field class="col-5">
+      <input matInput name="startTime" [format]="24" autofocus #startTime="ngModel" [disabled]="data.object.Readonly"
+        [ngxMatTimepicker]="pickerStart" [(ngModel)]="data.object.StartTime" placeholder="שעת התחלה" readonly
+        required />
+      <mat-icon matSuffix (click)="pickerStart.open()">
+        watch_later
+      </mat-icon>
+      <ngx-mat-timepicker [cancelBtnTmpl]="cancelButtonTemplate" disabled="data.object.Readonly"
+        [confirmBtnTmpl]="confirmButtonTemplate" [minutesGap]="5" color="primary" #pickerStart></ngx-mat-timepicker>
+      <mat-error *ngIf="date.hasError('required')">
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field class="col-5">
+      <input matInput name="endTime" #endTime="ngModel" [format]="24" [disabled]="data.object.Readonly"
+        [ngxMatTimepicker]="pickerEnd" [(ngModel)]="data.object.EndTime" placeholder="שעת סיום" readonly required />
+      <mat-icon matSuffix (click)="pickerEnd.open()">
+        watch_later
+      </mat-icon>
+      <ngx-mat-timepicker [cancelBtnTmpl]="cancelButtonTemplate" [confirmBtnTmpl]="confirmButtonTemplate"
+        [minutesGap]="5" color="primary" #pickerEnd></ngx-mat-timepicker>
+      <mat-error *ngIf="date.hasError('required')">
+      </mat-error>
+    </mat-form-field>
+  </div>
+  <mat-form-field>
+    <input matInput required type="text" name="location" [disabled]="data.object.Readonly" #location="ngModel"
+      [(ngModel)]="data.object.Location" placeholder="מיקום הפעילות">
+    <mat-icon matSuffix>place</mat-icon>
+    <mat-error *ngIf="location.hasError('required')">
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <input matInput type="text" name="participants" [disabled]="data.object.Readonly" #participants="ngModel"
+      [(ngModel)]="data.object.Participants" placeholder="מספר משתתפים משוער">
+  </mat-form-field>
+  <mat-form-field>
+    <input matInput type="text" name="actualParticipants" [disabled]="data.object.Readonly"
+      #actualParticipants="ngModel" [(ngModel)]="data.object.ActualParticipants" placeholder="מספר משתתפים בפועל">
+  </mat-form-field>
+  <mat-form-field>
+    <textarea matInput name="description" #description="ngModel" [disabled]="data.object.Readonly"
+      [(ngModel)]="data.object.Description" placeholder="תיאור"></textarea>
+  </mat-form-field>
+
+  <div class="d-flex flex-row justify-content-end pb-3">
+    <button mat-raised-button color="primary" class="ms-2" mat-dialog-close>
+      <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+    </button>
+    <button mat-raised-button color="primary" [hidden]="data.object.Readonly" (form.valid.event)="onItemSave()">
+      <mat-icon aria-label="icon-button with icon">save</mat-icon>
+    </button>
+  </div>
+  <!-- </div> -->
+
+</form>
+
+<ng-template #cancelButtonTemplate>
+  <button mat-raised-button color="primary">
+    ביטול
+  </button>
+</ng-template>
+<ng-template #confirmButtonTemplate>
+  <button mat-raised-button color="primary">
+    אישור
+  </button>
+</ng-template>

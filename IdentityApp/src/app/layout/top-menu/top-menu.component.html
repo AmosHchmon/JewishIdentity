@@ -1,0 +1,35 @@
+<header class="w-100 h-100 overflow-hidden" (mouseleave)="isMenuOpened = false">
+  <div class="d-flex  p-3 justify-content-between">
+    <mat-icon (click)="isMenuOpened = !isMenuOpened"  [hidden]="appCtx.IsMobile" class="me-3 material-icons-outlined">
+      {{isMenuOpened ? 'close' : 'menu'}}</mat-icon>
+    <mat-icon [matMenuTriggerFor]="accountMenu">account_circle</mat-icon>
+  </div>
+  <mat-menu #accountMenu="matMenu">
+    <button mat-menu-item (click)="signOut()">
+      <mat-icon>exit_to_app</mat-icon>
+      <span>Sign out</span>
+    </button>
+  </mat-menu>
+  <div class="side-menu" (mouseleave)="isMenuOpened = false" *ngIf="isMenuOpened" @fadeSlideInOut>
+    <mat-selection-list [multiple]="false">
+      <mat-list-option routerLink="home/dash">
+        <mat-icon>
+          home
+        </mat-icon>
+        <span class="pt-1">בית</span>
+      </mat-list-option>
+      <mat-list-option routerLink="activities/calendar/0">
+        <mat-icon>
+          calendar_month
+        </mat-icon>
+        <span class="pt-1">לוח שנה</span>
+      </mat-list-option>
+      <mat-list-option routerLink="activities/activity">
+        <mat-icon>
+          add_alert
+        </mat-icon>
+        <span class="pt-1">פעילות חדשה</span>
+      </mat-list-option>
+    </mat-selection-list>
+  </div>
+</header>

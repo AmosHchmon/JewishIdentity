@@ -1,0 +1,176 @@
+<!-- <form #sendForm="ngForm" *ngIf="!IsOtpState" dir="rtl" class="d-flex flex-column justify-content-center h-100 align-items-center login-container p-3">
+  <div class="d-flex flex-column align-items-center mb-3 text-center">
+    <mat-icon class="login-header-icon">account_circle</mat-icon>
+    <h2 class="login-title my-2">כניסה לאפליקציית זהות</h2>
+    <p class="login-subtitle text-light small">בחר אופן התחברות והזן את הפרטים</p>
+  </div>
+
+  <mat-button-toggle-group name="selectedChannel" [(ngModel)]="selectedChannel" aria-label="אופן קבלת הקוד" class="channel-toggle-group mb-4">
+    <mat-button-toggle value="SMS">SMS</mat-button-toggle>
+    <mat-button-toggle value="Email">דוא"ל</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <mat-form-field appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>שם משתמש</mat-label>
+    <input type="text" name="username" #username="ngModel" class="py-1" [(ngModel)]="member.UserName" matInput
+      placeholder="הזן שם משתמש (אופציונלי)">
+  </mat-form-field>
+
+  <mat-form-field *ngIf="selectedChannel === 'SMS'" appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>מספר טלפון נייד</mat-label>
+    <input type="tel" name="phone" #phone="ngModel" class="py-1" [(ngModel)]="member.PhoneNumber" matInput
+      placeholder="05XXXXXXXX" required pattern="^05\d{8}$">
+    <mat-error *ngIf="phone.errors?.['required']">מספר טלפון נייד הינו שדה חובה</mat-error>
+    <mat-error *ngIf="phone.errors?.['pattern']">מספר טלפון נייד אינו תקין (לדוגמה: 0546854929)</mat-error>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="selectedChannel === 'Email'" appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>כתובת דוא"ל</mat-label>
+    <input type="email" name="email" #email="ngModel" class="py-1" [(ngModel)]="member.Mail" matInput
+      placeholder="name@domain.com" required email>
+    <mat-error *ngIf="email.errors?.['required']">כתובת דוא"ל הינה שדה חובה</mat-error>
+    <mat-error *ngIf="email.errors?.['email']">כתובת דוא"ל אינה תקינה</mat-error>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" class="pill-submit-btn col-11 col-sm-8 col-md-5 col-lg-3 py-2 mt-3" [disabled]="sendForm.invalid" (click)="onSendCode()">
+    {{ selectedChannel === 'SMS' ? 'שלחו לי קוד ב-SMS' : 'שלחו לי קוד בדוא"ל' }}
+    <mat-icon class="mr-2" dir="rtl">send</mat-icon>
+  </button>
+</form>
+
+<form #loginForm="ngForm" *ngIf="IsOtpState" dir="rtl" class="d-flex flex-column justify-content-center h-100 align-items-center login-container p-3">
+  <div class="d-flex flex-column align-items-center mb-3 text-center">
+    <mat-icon class="login-header-icon">lock</mat-icon>
+    <h2 class="login-title my-2">אימות קוד כניסה</h2>
+    <p class="login-subtitle text-light small">הזן את קוד האימות שנשלח אלייך</p>
+  </div>
+
+  <mat-form-field *ngIf="selectedChannel === 'SMS'" appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>מספר טלפון</mat-label>
+    <input type="tel" name="phoneDisabled" disabled class="py-1" [(ngModel)]="member.PhoneNumber" matInput>
+  </mat-form-field>
+
+  <mat-form-field *ngIf="selectedChannel === 'Email'" appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>כתובת דוא"ל</mat-label>
+    <input type="email" name="emailDisabled" disabled class="py-1" [(ngModel)]="member.Mail" matInput>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="col-11 col-sm-8 col-md-5 col-lg-3 custom-form-field mb-2">
+    <mat-label>קוד אימות</mat-label>
+    <input type="number" name="otpNumber" #otpNumber="ngModel" class="py-1" [(ngModel)]="member.OtpNumber" matInput
+      placeholder="הזן קוד בן 6 ספרות" required>
+    <mat-error *ngIf="otpNumber.errors?.['required']">קוד אימות הינו שדה חובה</mat-error>
+  </mat-form-field>
+
+  <div class="d-flex justify-content-between col-11 col-sm-8 col-md-5 col-lg-3 mt-3">
+    <button mat-stroked-button class="pill-resend-btn flex-fill ml-2 py-2" (click)="onSendCode()">
+      שלח שוב
+      <mat-icon class="mr-1">replay</mat-icon>
+    </button>
+    <button mat-raised-button color="primary" class="pill-submit-btn flex-fill mr-2 py-2" [disabled]="loginForm.invalid" (click)="onSignIn()">
+      כניסה
+      <mat-icon class="mr-1" dir="rtl">login</mat-icon>
+    </button>
+  </div>
+</form> -->
+
+<!-- ================= 1. Step 1: Request OTP Form ================= -->
+<form #sendForm="ngForm" *ngIf="!IsOtpState" dir="rtl" class="d-flex flex-column justify-content-center h-100 align-items-center login-container p-3">
+
+  <div class="d-flex flex-column align-items-center mb-3 text-center">
+    <mat-icon class="login-header-icon">account_circle</mat-icon>
+    <h2 class="login-title my-2">כניסה לאפליקציית זהות</h2>
+    <p class="login-subtitle small">בחר אופן התחברות והזן את הפרטים</p>
+  </div>
+
+  <!-- Channel Segmented Toggle -->
+  <div class="btn-group btn-group-toggle channel-segmented-toggle mb-4" data-toggle="buttons">
+    <label class="btn pill-toggle-btn" [class.active]="selectedChannel === 'SMS'">
+      <input type="radio" name="channelOption" value="SMS" [(ngModel)]="selectedChannel" autocomplete="off"> SMS
+    </label>
+    <label class="btn pill-toggle-btn" [class.active]="selectedChannel === 'Email'">
+      <input type="radio" name="channelOption" value="Email" [(ngModel)]="selectedChannel" autocomplete="off"> דוא"ל
+    </label>
+  </div>
+
+  <!-- Username Input -->
+  <div class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">שם משתמש</label>
+    <input type="text" name="username" #username="ngModel" [(ngModel)]="member.UserName" class="form-control bs-input" placeholder="שם משתמש">
+  </div>
+
+  <!-- Phone Input -->
+  <div *ngIf="selectedChannel === 'SMS'" class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">מספר טלפון נייד *</label>
+    <input type="tel" name="phone" #phone="ngModel" [(ngModel)]="member.PhoneNumber" class="form-control bs-input" placeholder="05XXXXXXXX" required pattern="^05\d{8}$">
+    <small *ngIf="phone.invalid && phone.touched && phone.errors?.['required']" class="text-warning d-block text-right mt-1">מספר טלפון נייד הינו שדה חובה</small>
+    <small *ngIf="phone.invalid && phone.touched && phone.errors?.['pattern']" class="text-warning d-block text-right mt-1">מספר טלפון אינו תקין (למשל: 0546854929)</small>
+  </div>
+
+  <!-- Email Input -->
+  <div *ngIf="selectedChannel === 'Email'" class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">כתובת דוא"ל *</label>
+    <input type="email" name="email" #email="ngModel" [(ngModel)]="member.Mail" class="form-control bs-input" placeholder="name@domain.com" required email>
+    <small *ngIf="email.invalid && email.touched && email.errors?.['required']" class="text-warning d-block text-right mt-1">כתובת דוא"ל הינה שדה חובה</small>
+    <small *ngIf="email.invalid && email.touched && email.errors?.['email']" class="text-warning d-block text-right mt-1">כתובת דוא"ל אינה תקינה</small>
+  </div>
+
+  <!-- Submit Button -->
+  <button type="button" class="btn pill-submit-btn col-11 col-sm-8 col-md-5 col-lg-3 py-2 mt-2 d-flex align-items-center justify-content-center" [disabled]="sendForm.invalid" (click)="onSendCode()">
+    <span>{{ selectedChannel === 'SMS' ? 'שלחו לי קוד ב-SMS' : 'שלחו לי קוד בדוא"ל' }}</span>
+    <mat-icon class="mr-2" dir="rtl">send</mat-icon>
+  </button>
+
+</form>
+
+
+<!-- ================= 2. Step 2: Verify OTP Form ================= -->
+<form #loginForm="ngForm" *ngIf="IsOtpState" dir="rtl" class="d-flex flex-column justify-content-center h-100 align-items-center login-container p-3">
+
+  <div class="d-flex flex-column align-items-center mb-3 text-center">
+    <mat-icon class="login-header-icon">lock</mat-icon>
+    <h2 class="login-title my-2">אימות קוד כניסה</h2>
+    <p class="login-subtitle small">הזן את קוד האימות שנשלח אלייך</p>
+  </div>
+
+  <!-- Disabled Phone Field (if SMS) -->
+  <div *ngIf="selectedChannel === 'SMS'" class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">מספר טלפון</label>
+    <input type="tel" name="phoneDisabled" disabled [(ngModel)]="member.PhoneNumber" class="form-control bs-input disabled-input">
+  </div>
+
+  <!-- Disabled Email Field (if Email) -->
+  <div *ngIf="selectedChannel === 'Email'" class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">כתובת דוא"ל</label>
+    <input type="email" name="emailDisabled" disabled [(ngModel)]="member.Mail" class="form-control bs-input disabled-input">
+  </div>
+
+  <!-- OTP Code Input -->
+  <div class="form-group col-11 col-sm-8 col-md-5 col-lg-3 p-0 mb-3">
+    <label class="form-label text-right w-100 small mb-1">קוד אימות *</label>
+    <input type="text"
+         inputmode="numeric"
+         pattern="[0-9]*"
+         name="otpNumber"
+         #otpNumber="ngModel"
+         [(ngModel)]="member.OtpNumber"
+         class="form-control bs-input text-center font-weight-bold"
+         placeholder="הזן קוד בן 6 ספרות"
+         required
+         autocomplete="one-time-code">
+    <small *ngIf="otpNumber.invalid && otpNumber.touched && otpNumber.errors?.['required']" class="text-warning d-block text-right mt-1">קוד אימות הינו שדה חובה</small>
+  </div>
+
+  <!-- Actions (Resend & Login) -->
+  <div class="d-flex justify-content-between col-11 col-sm-8 col-md-5 col-lg-3 p-0 mt-2">
+    <button type="button" class="btn pill-resend-btn flex-fill ml-2 py-2 d-flex align-items-center justify-content-center" (click)="onSendCode()">
+      <span>שלח שוב</span>
+      <mat-icon class="mr-1">replay</mat-icon>
+    </button>
+    <button type="button" class="btn pill-submit-btn flex-fill mr-2 py-2 d-flex align-items-center justify-content-center" [disabled]="loginForm.invalid" (click)="onSignIn()">
+      <span>כניסה</span>
+      <mat-icon class="mr-1" dir="rtl">login</mat-icon>
+    </button>
+  </div>
+
+</form>

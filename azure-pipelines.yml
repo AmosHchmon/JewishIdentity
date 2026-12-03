@@ -1,0 +1,186 @@
+trigger:
+- main
+
+pool:
+  name: 'Azure Pipelines'
+  vmImage: 'ubuntu-24.04'
+
+variables:
+  gcrProjectId: 'dgt-gcp-pmo-mca-zehut-dev'
+  angularImageName: 'admin-identity'
+  appImageName: 'app-identity'      
+  dotnetImageName: 'admin-api'
+  identityApiImageName: 'app-identity-api'
+
+  # --- נתונים להזנה עבור WIF ---
+  gcpProjectNumber: '207815243324' 
+  poolId: 'pmozehutdevops'
+  providerId: 'azure-devops-provider'
+  serviceAccountEmail: 'dev-sa-crun-zehut@dgt-gcp-pmo-mca-zehut-dev.iam.gserviceaccount.com'
+
+stages:
+- stage: BuildAndDeploy
+  displayName: 'Build and Deploy'
+  jobs:
+  - job: build
+    displayName: 'Build and Deploy to Cloud Run'
+    steps:
+    - checkout: self
+
+    - task: CmdLine@2
+      displayName: 'Install gcloud'
+      inputs:
+        script: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y apt-transport-https ca-certificates curl gnupg
+          curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list
+          sudo apt-get update
+          sudo apt-get install -y google-cloud-cli
+    
+    - task: CmdLine@2
+      displayName: 'Authenticate to GCP via WIF + Docker login'
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      inputs:
+        script: |
+          set -euo pipefail
+
+          if [ -z "${SYSTEM_ACCESSTOKEN:-}" ]; then
+            echo "##vso[task.logissue type=error]System.AccessToken is empty. Enable 'Allow scripts to access the OAuth token'."
+            exit 1
+          fi
+
+          TOKEN_FILE="$(Agent.TempDirectory)/azure_token.jwt"
+          CRED_FILE="$(Agent.TempDirectory)/gcp-external-account.json"
+
+          # Fetch Azure OIDC token (POST) and write to file
+          RESP=$(curl -sS -i -X POST \
+            -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" \
+            -H "Content-Length: 0" \
+            "$(System.OidcRequestUri)?api-version=7.1-preview.1")
+
+          AZURE_OIDC_TOKEN=$(echo "$RESP" | sed -n '/^\r$/,$p' | jq -r .oidcToken)
+
+          if [ "$AZURE_OIDC_TOKEN" = "null" ] || [ -z "$AZURE_OIDC_TOKEN" ]; then
+            echo "$RESP" | head -n 40
+            echo "##vso[task.logissue type=error]Failed to fetch OIDC token from Azure."
+            exit 1
+          fi
+
+          printf "%s" "$AZURE_OIDC_TOKEN" > "$TOKEN_FILE"
+
+          # Create external_account credential file for gcloud
+          cat > "$CRED_FILE" <<EOF
+          {
+            "type": "external_account",
+            "audience": "//iam.googleapis.com/projects/$(gcpProjectNumber)/locations/global/workloadIdentityPools/$(poolId)/providers/$(providerId)",
+            "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+            "token_url": "https://sts.googleapis.com/v1/token",
+            "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/$(serviceAccountEmail):generateAccessToken",
+            "credential_source": {
+              "file": "$TOKEN_FILE",
+              "format": { "type": "text" }
+            }
+          }
+          EOF
+
+          # Login + set project
+          gcloud auth login --cred-file="$CRED_FILE" --quiet
+          gcloud config set project "$(gcrProjectId)" --quiet
+
+          # Docker auth to Artifact Registry using a 60-minute GCP OAuth2 access token
+          gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://me-west1-docker.pkg.dev
+
+    - task: Docker@2
+      displayName: 'Build and push Angular image'
+      inputs:
+        repository: 'me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(angularImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'AdminIdentity/Dockerfile'
+        buildContext: 'AdminIdentity'
+        tags: |
+          $(Build.BuildId)
+          latest
+
+    - task: Docker@2
+      displayName: 'Build and push Identity App image'
+      inputs:
+        repository: 'me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(appImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'IdentityApp/Dockerfile'
+        buildContext: 'IdentityApp'
+        tags: |
+          $(Build.BuildId)
+          latest
+
+    - task: Docker@2
+      displayName: 'Build and push .NET API image'
+      inputs:
+        repository: 'me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(dotnetImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'Admin.Api/Dockerfile'
+        buildContext: '.'
+        tags: |
+          $(Build.BuildId)
+          latest
+
+    - task: Docker@2
+      displayName: 'Build and push Identity.Api image'
+      inputs:
+        repository: 'me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(identityApiImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'Identity.Api/Dockerfile'
+        buildContext: '.'
+        tags: |
+          $(Build.BuildId)
+          latest
+
+    - task: CmdLine@2
+      displayName: 'Deploy Angular to Cloud Run'
+      inputs:
+        script: |
+          set -e
+          gcloud run deploy "$(angularImageName)" \
+            --image "me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(angularImageName):$(Build.BuildId)" \
+            --platform managed \
+            --region "me-west1" \
+            --ingress internal \
+            --quiet
+
+    - task: CmdLine@2
+      displayName: 'Deploy Identity App to Cloud Run'
+      inputs:
+        script: |
+          set -e
+          gcloud run deploy "$(appImageName)" \
+            --image "me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(appImageName):$(Build.BuildId)" \
+            --platform managed \
+            --region "me-west1" \
+            --ingress internal \
+            --quiet
+
+    - task: CmdLine@2
+      displayName: 'Deploy .NET API to Cloud Run'
+      inputs:
+        script: |
+          set -e
+          gcloud run deploy "$(dotnetImageName)" \
+            --image "me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(dotnetImageName):$(Build.BuildId)" \
+            --platform managed \
+            --region "me-west1" \
+            --ingress internal \
+            --quiet
+
+    - task: CmdLine@2
+      displayName: 'Deploy Identity.Api to Cloud Run'
+      inputs:
+        script: |
+          set -e
+          gcloud run deploy "$(identityApiImageName)" \
+            --image "me-west1-docker.pkg.dev/$(gcrProjectId)/mca-zehut-repo-dev/$(identityApiImageName):$(Build.BuildId)" \
+            --platform managed \
+            --region "me-west1" \
+            --ingress internal \
+            --quiet

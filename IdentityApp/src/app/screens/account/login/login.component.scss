@@ -1,0 +1,294 @@
+// :host, form {
+//   display: block;
+//   background: linear-gradient(135deg, #0d4653 0%, #125f70 50%, #1a7b91 100%);
+//   height: 100%;
+//   min-height: 100vh;
+//   color: white;
+// }
+
+// :host ::ng-deep {
+//   @media screen and (min-width: 992px) {
+//     form {
+//       padding-bottom: 10%;
+//     }
+//   }
+
+//   @media screen and (max-width: 600px) {
+//     form {
+//       padding-bottom: 20%;
+//     }
+//   }
+
+//   .login-header-icon {
+//     font-size: 64px;
+//     width: 64px;
+//     height: 64px;
+//     color: #00d2ff !important;
+//   }
+
+//   .login-title {
+//     font-weight: 700;
+//     color: #ffffff;
+//   }
+
+//   /* Pill-shaped Mat Button Toggle Group */
+//   .channel-toggle-group {
+//     border-radius: 30px !important;
+//     border: 2px solid rgba(255, 255, 255, 0.4) !important;
+//     background-color: rgba(0, 0, 0, 0.2) !important;
+//     overflow: hidden;
+//     padding: 3px;
+
+//     .mat-button-toggle {
+//       border: none !important;
+//       border-radius: 25px !important;
+//       color: rgba(255, 255, 255, 0.9) !important;
+//       font-weight: 500;
+//       transition: all 0.3s ease;
+
+//       .mat-button-toggle-label-content {
+//         line-height: 36px !important;
+//         padding: 0 24px !important;
+//         font-size: 15px;
+//       }
+//     }
+
+//     .mat-button-toggle-checked {
+//       background-color: #ffffff !important;
+//       color: #0d4653 !important;
+//       font-weight: 700 !important;
+//       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+
+//       .mat-button-toggle-label-content {
+//         color: #0d4653 !important;
+//       }
+//     }
+//   }
+
+//   /* Modern Outline Form Field Styling */
+//   .custom-form-field {
+//     .mat-form-field-wrapper {
+//       padding-bottom: 1.25em;
+//     }
+
+//     .mat-form-field-flex {
+//       background-color: rgba(255, 255, 255, 0.12);
+//       border-radius: 12px;
+//     }
+
+//     .mat-form-field-outline {
+//       color: rgba(255, 255, 255, 0.35);
+//       border-radius: 12px;
+//     }
+
+//     .mat-form-field-outline-thick {
+//       color: #00d2ff;
+//     }
+
+//     &.mat-focused {
+//       .mat-form-field-outline-thick {
+//         color: #00d2ff;
+//       }
+//       .mat-form-field-label {
+//         color: #00d2ff !important;
+//       }
+//     }
+
+//     .mat-form-field-label {
+//       color: rgba(255, 255, 255, 0.8) !important;
+//     }
+
+//     input.mat-input-element {
+//       color: #ffffff !important;
+//       font-size: 16px;
+//     }
+
+//     ::placeholder {
+//       color: rgba(255, 255, 255, 0.5) !important;
+//     }
+
+//     .mat-error {
+//       color: #ffe600 !important;
+//       font-size: 13px;
+//       font-weight: 500;
+//       margin-top: 4px;
+//     }
+//   }
+
+//   /* Pill-Shaped Buttons */
+//   .pill-submit-btn {
+//     border-radius: 30px !important;
+//     background: linear-gradient(90deg, #00b4db 0%, #0083b0 100%) !important;
+//     color: #ffffff !important;
+//     font-size: 16px !important;
+//     font-weight: 700 !important;
+//     box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4) !important;
+//     transition: all 0.3s ease !important;
+
+//     &:hover:not([disabled]) {
+//       transform: translateY(-2px);
+//       box-shadow: 0 6px 20px rgba(0, 180, 219, 0.6) !important;
+//     }
+
+//     &[disabled] {
+//       background: rgba(255, 255, 255, 0.2) !important;
+//       color: rgba(255, 255, 255, 0.4) !important;
+//       box-shadow: none !important;
+//     }
+//   }
+
+//   .pill-resend-btn {
+//     border-radius: 30px !important;
+//     border: 2px solid rgba(255, 255, 255, 0.6) !important;
+//     color: #ffffff !important;
+//     font-size: 15px !important;
+//     font-weight: 600 !important;
+
+//     &:hover {
+//       background-color: rgba(255, 255, 255, 0.15) !important;
+//     }
+//   }
+// }
+
+:host, form {
+  display: block;
+  background: linear-gradient(135deg, #0d4653 0%, #125f70 50%, #1a7b91 100%);
+  height: 100%;
+  min-height: 100vh;
+  color: white;
+}
+
+// התאמת ריווחי פדינג עליון/תחתון לפי גודל מסך
+@media screen and (min-width: 992px) {
+  form {
+    padding-bottom: 5%;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  form {
+    padding-bottom: 15%;
+  }
+}
+
+.login-header-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #00d2ff;
+}
+
+.login-title {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.login-subtitle {
+  color: #b2ebf2;
+}
+
+/* 1. Bootstrap Segmented Pill Toggle (כמו כללית) */
+.channel-segmented-toggle {
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 30px;
+  padding: 3px;
+  background-color: rgba(0, 0, 0, 0.25);
+
+  .pill-toggle-btn {
+    border: none;
+    border-radius: 25px !important;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 6px 24px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+
+    input[type="radio"] {
+      display: none; // מסתיר את הרדיו המקורי
+    }
+
+    /* מצב פעיל (Active State) */
+    &.active {
+      background-color: #ffffff !important;
+      color: #0d4653 !important;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    }
+  }
+}
+
+/* 2. Bootstrap Modern Input Control (רקע לבן אטום) */
+.bs-input {
+  background-color: #ffffff !important;
+  color: #2c3e50 !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  height: 48px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
+  &:focus {
+    border-color: #00d2ff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 210, 255, 0.3) !important;
+  }
+
+  &::placeholder {
+    color: #999999;
+  }
+
+  /* דריסה מוחלטת של Autofill ב-Chrome/Edge */
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #2c3e50 !important;
+  }
+}
+
+/* 3. Bootstrap Action Buttons */
+.pill-submit-btn {
+  border-radius: 30px !important;
+  background: linear-gradient(90deg, #00b4db 0%, #0083b0 100%) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  height: 48px;
+  border: none !important;
+  box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4) !important;
+  transition: all 0.3s ease !important;
+
+  &:hover:not([disabled]) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 180, 219, 0.6) !important;
+  }
+
+  &[disabled] {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: rgba(255, 255, 255, 0.4) !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+  }
+}
+
+.pill-resend-btn {
+  border-radius: 30px !important;
+  border: 2px solid rgba(255, 255, 255, 0.6) !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  height: 48px;
+  background: transparent;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+  }
+}
+
+.bs-input.disabled-input {
+  background-color: #e9ecef !important;
+  color: #495057 !important;
+  cursor: not-allowed;
+  opacity: 0.8;
+}

@@ -1,0 +1,73 @@
+<div class="d-flex flex-column h-100 justify-content-between">
+    <div mat-dialog-content class="overflow-hidden">
+        <h2>הגדרת תנאים לפעילות</h2>
+        <form>
+            <div class="d-flex justify-content-start">
+                <mat-form-field class="col-6">
+                    <mat-select placeholder="סוג תנאי" name="conditionType" #conditionType="ngModel"
+                        [(ngModel)]="currentActivityCondition.ActivityConditionTypeId" required>
+                        <mat-option *ngFor="let item of activityTypes" [value]="item.Key">
+                            {{item.Text}}
+                        </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="conditionType.hasError('required')">
+                        {{validationMsg.required}}
+                    </mat-error>
+                </mat-form-field>
+                <mat-form-field class="col-4 me-5">
+                    <input matInput name="quantity" #quantity="ngModel" [(ngModel)]="currentActivityCondition.Quentity"
+                        required type="number" placeholder="כמות (משך זמן בדקות)">
+                    <mat-error *ngIf="quantity.hasError('required')">
+                        {{validationMsg.required}}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="d-flex justify-content-start">
+                <mat-form-field class="col-6">
+                    <textarea matInput name="remarks" #remarks="ngModel" [(ngModel)]="currentActivityCondition.Remarks"
+                        placeholder="הערות"></textarea>
+                </mat-form-field>
+                <div class="d-flex justify-content-center align-items-center me-5">
+                    <button mat-raised-button (form.valid.event)="onItemSave()" [disabled]="data.object.Readonly"
+                        color="primary">
+                        הוסף תנאי
+                        <mat-icon class="me-2" aria-label="icon-button with icon">add_circle</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </form>
+        <div class="h-50 overflow-auto">
+            <table class="w-100">
+                <tr>
+                    <th>
+                        תנאי
+                    </th>
+                    <th>
+                        ערך
+                    </th>
+                    <th>
+                        הערות
+                    </th>
+                    <th width="50px">
+
+                    </th>
+                </tr>
+                <tr *ngFor="let condition of activityConditions">
+                    <td>{{condition.ActivityConditionTypeDesc}}</td>
+                    <td>{{condition.Quentity}}</td>
+                    <td>{{condition.Remarks}}</td>
+                    <td class="text-center">
+                        <mat-icon aria-label="icon-button with icon" class="delete" (click)="onDeleteItem(condition)">
+                            delete_forever
+                        </mat-icon>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div mat-dialog-actions class="d-flex flex-row justify-content-end">
+        <button mat-raised-button color="primary" class="ms-2" mat-dialog-close>
+            <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+        </button>
+    </div>
+</div>

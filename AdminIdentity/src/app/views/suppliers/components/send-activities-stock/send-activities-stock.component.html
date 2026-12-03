@@ -1,0 +1,90 @@
+<main class="d-flex flex-column">
+    <h2><b>ספק</b> ריכוז שידורים להתקשרות</h2>
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <mat-form-field class="w-25">
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+        </mat-form-field>
+        <div>
+            <button [disabled]="currentStock" mat-raised-button color="primary" (click)="onCreateStock()"
+                class="align-self-center">
+                יצירת מלאי לשידור <mat-icon class="me-2">inventory</mat-icon>
+            </button>
+            <button mat-raised-button color="primary" class="me-3 align-self-center"
+                routerLink="/supplier/supplier-project">
+                חזרה לרשימת פרויקטים <mat-icon class="me-2">view_list</mat-icon>
+            </button>
+        </div>
+
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="supplierStockDS" class="mat-elevation-z8" matSort>
+
+            <ng-container matColumnDef="Name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תיאור</th>
+                <td mat-cell *matCellDef="let element"> {{element.Name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סטאטוס</th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="SendDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>תאריך שליחה</th>
+                <td mat-cell *matCellDef="let element"> {{element.SendDate | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalActivities">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ פעילויות</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalActivities}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudget">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ לתשלום</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudget}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudgetConfirmed">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ אושר</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudgetConfirmed}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onRouteActivitiesList(row)">
+                            <mat-icon>inventory</mat-icon>
+                            <span>כניסה למאגר</span>
+                        </button>
+                        <button [disabled]="row.StatusId != 6001" mat-menu-item (click)="onSendActivityStock(row)">
+                            <mat-icon>rocket_launch</mat-icon>
+                            <span>שידור</span>
+                        </button>
+                        <button [disabled]="row.StatusId != 6001" mat-menu-item (click)="onUpdateActivityStock(row)">
+                            <mat-icon>mode_edit</mat-icon>
+                            <span>עריכה</span>
+                        </button>
+                        <button [disabled]="row.StatusId != 6001" mat-menu-item (click)="onCancelActivityStock(row)">
+                            <mat-icon>cancel</mat-icon>
+                            <span>ביטול</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

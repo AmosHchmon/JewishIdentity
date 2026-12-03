@@ -1,0 +1,23 @@
+<form class="d-flex flex-column h-100 ">
+    <h1 mat-dialog-title>הוספת סוג רשימה</h1>
+    <div mat-dialog-content class="d-flex flex-column justify-content-around h-75">
+      <mat-form-field>
+        <input matInput required name="text" #text="ngModel" [(ngModel)]="data.object.Text"
+          placeholder="תיאור שם הרשימה" maxlength="100">
+        <mat-error *ngIf="text.hasError('required')">
+          {{validationMsg.required}}
+        </mat-error>
+      </mat-form-field>
+      <mat-checkbox name="isValid" #exemptionOrder="ngModel" [(ngModel)]="data.object.IsValid">
+        האם תקף
+      </mat-checkbox>
+    </div>
+    <div mat-dialog-actions class="d-flex flex-row justify-content-end pb-3">
+      <button mat-fab color="primary" class="ms-2" mat-dialog-close>
+        <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+      </button>
+      <button mat-fab color="primary" (form.valid.event)="onListTypeSave()" cdkFocusInitial>
+        <mat-icon aria-label="icon-button with icon">save</mat-icon>
+      </button>
+    </div>
+  </form>

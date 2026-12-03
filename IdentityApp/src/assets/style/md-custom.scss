@@ -1,0 +1,41 @@
+button mat-icon{
+  color: white !important;
+  font-size: 2rem !important;
+  height: 2rem !important;
+  width: 2rem !important;
+}
+
+mat-button-toggle mat-icon{
+  color: black !important;
+}
+
+button.clear{
+  top: -0.5rem;
+  & mat-icon{
+  color: unset !important;
+  font-size: 2rem !important;
+  height: 2rem !important;
+  width: 2rem !important;
+
+}
+}
+
+
+mat-select {
+  border-radius: 5px;
+  background-color: white;
+  padding: 5px;
+}
+
+table[mat-table] {
+    width: 100%;
+  }
+
+  .mat-header-cell {
+    font-size: 1.5rem !important;
+  }
+
+  .mat-footer-cell.total{
+    font-size: 1.2rem !important;
+  }
+

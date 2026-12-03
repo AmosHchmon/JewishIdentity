@@ -1,0 +1,78 @@
+<main class="d-flex flex-column">
+    <h2>ריכוז פעילויות לתשלום - <b>מאגר {{stock?.Name}}</b></h2>
+
+    <div class="d-flex justify-content-between my-3">
+        <div class="d-flex">
+            <app-connection-details-panel class="ms-3" [supplierConnectionId]="appCtx.SupplierConnectionId">
+            </app-connection-details-panel>
+            <div class="d-flex align-items-center">
+                <span class="ms-2"><b><u>קובץ מאגר -</u></b></span>
+                <app-file-upload layout="flex-row" [readonly]="true" [title]="'דוח מילולי'" [(FileArray)]="stock.Files"
+                    [multiple]="false" [mimeType]="'application/pdf'">
+                </app-file-upload>
+            </div>
+
+        </div>
+
+        <button mat-raised-button color="primary" class="me-3 align-self-center" routerLink="/financial/pending-stocks">
+            חזרה לרשימת השידורים <mat-icon class="me-2">shortcut</mat-icon>
+        </button>
+    </div>
+    <div class="list">
+        <table mat-table [dataSource]="SupplierActivitiesActivityDS" class="mat-elevation-z8" matSort>
+
+            <ng-container matColumnDef="ActivityTypeName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>פעילות</th>
+                <td mat-cell *matCellDef="let element"> {{element.ActivityTypeName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Total">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ פעילויות</th>
+                <td mat-cell *matCellDef="let element"> {{element.Total}} </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="FinancialConfirmed">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>אושרו</th>
+                <td mat-cell *matCellDef="let element"> {{element.FinancialConfirmed}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="FinancialExceptionalConfirmed">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>אושרו בהחרגה</th>
+                <td mat-cell *matCellDef="let element"> {{element.FinancialExceptionalConfirmed}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="TotalBudget">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ לתשלום</th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalBudget}} <span
+                        class="align-self-center">&#8362;</span> </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item routerLink="/financial/payment-stock"
+                            [queryParams]="{ id:row.ConnectionActivityId,state:viewMode}">
+                            <mat-icon>add_shopping_cart</mat-icon>
+                            <span>הוספת פעילות לתשלום</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+</main>

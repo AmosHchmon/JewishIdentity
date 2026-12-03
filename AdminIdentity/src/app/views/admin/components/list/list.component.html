@@ -1,0 +1,141 @@
+<main class="d-flex flex-column">
+  <mat-accordion>
+    <mat-expansion-panel expanded="true" (opened)="onLoadTypeData()">
+      <mat-expansion-panel-header class="d-flex justify-content-start">
+        <mat-panel-title>
+          <h3>סוגי הרשימות</h3>
+        </mat-panel-title>
+        <mat-panel-description>
+          <mat-icon class="material-icons-two-tone">view_list</mat-icon>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        <div class="d-flex mb-3">
+          <button mat-raised-button color="primary" (click)="onAddListType()">
+            <i class="fa fa-plus-circle fa-lg"></i> <span class="me-2">הוסף</span>
+          </button>
+          <button mat-raised-button color="primary" class="me-3" (click)="onUpdateListType()">
+            <i class="fa fa-edit fa-lg"></i> <span class="me-2">עדכן</span>
+          </button>
+          <button mat-raised-button color="primary" class="me-3" (click)="onDeleteListType()">
+            <i class="fa fa-trash fa-lg"></i> <span class="me-2">מחק</span>
+          </button>
+        </div>
+        <table mat-table [dataSource]="listTypeDS" class="mat-elevation-z8" matSort>
+
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              בחירה
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox (click)="$event.stopPropagation()" [checked]="selectionTypeRows.isSelected(row)"
+                (change)="$event ? selectionTypeRows.toggle(row) : null">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> מזהה </th>
+            <td mat-cell *matCellDef="let element"> {{element.Id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Text">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תיאור </th>
+            <td mat-cell *matCellDef="let element"> {{element.Text}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="IsValid">
+            <th mat-header-cell *matHeaderCellDef>האם בתוקף</th>
+            <td mat-cell *matCellDef="let element">
+              <mat-checkbox [checked]="element.IsValid" [disabled]="true">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayTypeColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayTypeColumns;">
+          </tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+          </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+      </ng-template>
+    </mat-expansion-panel>
+    <mat-expansion-panel class="mt-2" (opened)="onLoadListItemData()">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <h3>תוכן הרשימות</h3>
+        </mat-panel-title>
+        <mat-panel-description>
+          <mat-icon class="material-icons-two-tone">receipt_long</mat-icon>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <div class="d-flex mb-3">
+        <button mat-raised-button color="primary" (click)="onAddListItem()">
+          <i class="fa fa-plus-circle fa-lg"></i> <span class="me-2">הוסף</span>
+        </button>
+        <button mat-raised-button color="primary" class="me-3" (click)="onUpdateListItem()">
+          <i class="fa fa-edit fa-lg"></i> <span class="me-2">עדכן</span>
+        </button>
+        <button mat-raised-button color="primary" class="me-3" (click)="onDeleteListitem()">
+          <i class="fa fa-trash fa-lg"></i> <span class="me-2">מחק</span>
+        </button>
+      </div>
+      <ng-template matExpansionPanelContent>
+        <mat-form-field>
+          <mat-select placeholder="סוג רשימה" (selectionChange)="onSelectedType($event)" [(ngModel)]="selectedListType">
+            <mat-option>בחירה</mat-option>
+            <mat-option *ngFor="let item of listTypeDS.data" [value]="item.Id">
+              {{item.Text}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <table mat-table [dataSource]="listDS" class="mat-elevation-z8" matSort #matItemSort="matSort">
+
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              בחירה
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox (click)="$event.stopPropagation()" [checked]="selectionRows.isSelected(row)"
+                (change)="$event ? selectionRows.toggle(row) : null">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Key">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> מזהה </th>
+            <td mat-cell *matCellDef="let element"> {{element.Key}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Text">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> תיאור </th>
+            <td mat-cell *matCellDef="let element"> {{element.Text}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="Description">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> הסבר </th>
+            <td mat-cell *matCellDef="let element"> {{element.Description}} </td>
+          </ng-container>
+
+          <!-- <ng-container matColumnDef="IsValid">
+                <th mat-header-cell *matHeaderCellDef>האם בתוקף</th>
+                <td mat-cell *matCellDef="let element">
+                  <mat-checkbox [checked]="element.IsValid" [disabled]="true">
+                  </mat-checkbox>
+                </td>
+              </ng-container> -->
+
+          <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayColumns;">
+          </tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+          </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" #matItemPaginator showFirstLastButtons></mat-paginator>
+      </ng-template>
+    </mat-expansion-panel>
+  </mat-accordion>
+</main>

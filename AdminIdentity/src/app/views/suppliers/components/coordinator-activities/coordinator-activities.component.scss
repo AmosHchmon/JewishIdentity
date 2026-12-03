@@ -1,0 +1,35 @@
+.detail-row {
+  height: 0;
+}
+
+.element-row td {
+  border-bottom-width: 0;
+}
+
+.expanded-row .element-detail{
+  border: solid;
+  padding: 10px 5px;
+}
+
+.collpsed-row .element-detail{
+  border: none;
+}
+
+.element-detail {
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+}
+
+div.element-detail label{
+  font-weight: bold;
+}
+
+.detail-table {
+  background: #b7b7b773;
+  text-align: center;
+}
+
+div.overflow-dots{
+  max-width: 15%;
+}

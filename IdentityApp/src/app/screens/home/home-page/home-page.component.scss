@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  height: 100%;
+  color: white;
+  background-color: #115c6c;
+}
+
+div.content {
+  // margin: 5%;
+}
+
+@media screen and (min-width: 600px) {
+  div.cube-item {
+    width: 20%;
+    height: 15%;
+    border-radius: 5px;
+    display: inline-block;
+    margin: 3%;
+    padding: 3%;
+  }
+
+  mat-select.projects{
+    width: 50%;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  div.cube-item {
+    width: 40%;
+    height: 25%;
+    border-radius: 5px;
+    display: inline-block;
+    margin: 5%;
+    padding: 5%;
+  }
+
+  mat-select.projects{
+    width: 100%;
+  }
+}
+
+
+
+div.cube-item-content span {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+span.app-badge {
+  top: -1rem;
+}
+
+div.head {
+  padding: 0px 5%;
+}

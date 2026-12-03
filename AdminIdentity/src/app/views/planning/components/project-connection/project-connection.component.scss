@@ -1,0 +1,19 @@
+mat-icon.filter{
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+div.activities{
+    background-color: #F3F3F3;
+}
+
+div.add-button{
+    position: absolute;
+    left: 1.5rem;
+    z-index: 100;
+}
+
+input.budget-noborder{
+    outline: 0px solid transparent !important;
+    border: 0px;
+}

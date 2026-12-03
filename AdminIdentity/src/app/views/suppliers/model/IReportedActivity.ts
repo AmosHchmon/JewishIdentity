@@ -1,0 +1,40 @@
+import { IActivity } from "app/views/admin/model/activity";
+import { IConnectionActivity } from "app/views/planning/model/connection-activity";
+
+export interface IReportedActivity {
+    Id?: string;
+    ConnectionActivityId?: number;
+    ActivityId?: number;
+    ActivityType?: string;
+    StatusId?: number;
+    Status?: string;
+    Description?: string;
+    Date?: string;
+    StartTime?: string;
+    EndTime?: string;
+    AssignBy?: string;
+    ReportedBy?: string;
+    Participants?: number;
+    ActualParticipants?: number;
+    Location?: string;
+    ConfirmRemarks?: string;
+    RejectRemarks?: string;
+    AccountantRemarks?: string;
+    TargetAudienceId?: number;
+    SupplierConnectionId?: string;
+    IsRepeat?: boolean;
+    IsAccountantValidated?: boolean;
+    IsAccountantConfirmed?: boolean;
+    IsDone?: boolean;
+    RepeatTypeId?: number;
+    ReportedName?: string;
+    Expanded?: boolean;
+    Activity?: IActivity;
+    StockName?: string;
+    StockId?:number;
+    ConnectionActivity?: IConnectionActivity;
+    Readonly?:boolean;
+    UnitCost?:number;
+    InspectStatusDesc?:string;
+    InspectorRemarks?:string;
+}

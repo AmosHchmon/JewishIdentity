@@ -1,0 +1,34 @@
+<form class="d-flex flex-column h-100 ">
+  <h1 mat-dialog-title>{{data.object?.Id ? 'עדכון' : 'הוספת'}} פרויקט</h1>
+  <div mat-dialog-content class="d-flex flex-column justify-content-around h-75">
+    <mat-form-field>
+      <input matInput required name="tenderId" #tenderId="ngModel" [(ngModel)]="data.object.TenderId"
+        placeholder="מספר מכרז" maxlength="100">
+      <mat-error *ngIf="tenderId.hasError('required')">
+        {{validationMsg.required}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <input matInput required name="name" #name="ngModel" [(ngModel)]="data.object.Name" placeholder="שם פרויקט"
+        maxlength=" 100">
+      <mat-error *ngIf="name.hasError('required')">
+        {{validationMsg.required}}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>תיאור</mat-label>
+      <textarea name="description" #description="ngModel" [(ngModel)]="data.object.Description" matInput></textarea>
+    </mat-form-field>
+    <app-file-upload layout="flex-row" [title]="'טופס המכרז'" [multiple]="false" [(FileArray)]="data.object.Files"
+      class="ml-5"></app-file-upload>
+  </div>
+  <div mat-dialog-actions class="d-flex flex-row justify-content-end pb-3">
+    <button mat-fab color="primary" class="ms-2" mat-dialog-close>
+      <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+    </button>
+    <button mat-fab color="primary" (form.valid.event)="onItemSave()">
+      <mat-icon aria-label="icon-button with icon">save</mat-icon>
+    </button>
+  </div>
+</form>

@@ -1,0 +1,57 @@
+<form class="d-flex flex-column h-100 justify-content-between" #evnetForm="ngForm">
+    <div mat-dialog-content>
+        <h2>הגדרת פעילות</h2>
+        <div class="d-flex flex-row justify-content-start">
+            <div class="col-4 offset-1">
+                <mat-form-field class="col-12">
+                    <mat-label>סוג פעילות</mat-label>
+                    <mat-select placeholder="סוג פעילות" name="activityType" [disabled]="data.object.Readonly" #activityType="ngModel"
+                        [(ngModel)]="data.object.PeakEventId" required>
+                        <mat-option>בחירה</mat-option>
+                        <mat-option *ngFor="let item of eventsList" [value]="item.value">
+                            {{item.label}}
+                        </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="activityType.hasError('required')">
+                        {{validationMsg.required}}
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="col-3 text-nowrap">
+                <mat-form-field class="col-12">
+                    <input matInput required type="text" name="budget"  #budget="ngModel"
+                        [(ngModel)]="data.object.Budget" currencyMask [disabled]="data.object.Readonly" [options]="{ prefix: '', thousands: ',', decimal: '.',precision :0 }" placeholder="תקציב כולל">
+                    <mat-error *ngIf="budget.hasError('required')">
+                        {{validationMsg.required}}
+                    </mat-error>
+                   
+                </mat-form-field>
+                <span class="align-self-center">&#8362;</span>
+            </div>
+        </div>
+        <div class="d-flex flex-row justify-content-start mt-3">
+            <mat-form-field class="col-8">
+                <textarea matInput [(ngModel)]="data.object.Remarks" name="remarks" #remarks="ngModel" [disabled]="data.object.Readonly" placeholder="הערות"></textarea>
+            </mat-form-field>
+        </div>
+    </div>
+    <div mat-dialog-actions class="d-flex flex-row justify-content-end pb-3">
+        <button mat-raised-button color="primary" class="ms-2" mat-dialog-close>
+            <mat-icon aria-label="icon-button with icon">cancel</mat-icon>
+        </button>
+        <button mat-raised-button color="primary" [disabled]="data.object.Readonly" (form.valid.event)="onItemSave()">
+            <mat-icon aria-label="icon-button with icon">save</mat-icon>
+        </button>
+    </div>
+</form>
+
+<ng-template #cancelButtonTemplate>
+    <button mat-raised-button color="primary">
+        ביטול
+    </button>
+</ng-template>
+<ng-template #confirmButtonTemplate>
+    <button mat-raised-button color="primary">
+        אישור
+    </button>
+</ng-template>

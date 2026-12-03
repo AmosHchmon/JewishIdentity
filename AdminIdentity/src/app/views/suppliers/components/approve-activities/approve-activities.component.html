@@ -1,0 +1,121 @@
+<main class="d-flex flex-column h-100">
+
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h2><b>ספק</b> אישור תכנית עבודה</h2>
+        </div>
+        <button mat-raised-button color="primary" class="me-3 align-self-center"
+            routerLink="/supplier/supplier-project">
+            חזרה לרשימת פרויקטים <mat-icon class="me-2">view_list</mat-icon>
+        </button>
+    </div>
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <div class="mb-3">
+            <mat-button-toggle-group [(ngModel)]="selectedView">
+                <mat-button-toggle value="list" checked="true">
+                    <mat-icon>view_list</mat-icon>
+                </mat-button-toggle>
+                <mat-button-toggle value="calendar">
+                    <mat-icon>calendar_month</mat-icon>
+                </mat-button-toggle>
+                <mat-button-toggle value="map">
+                    <mat-icon>map</mat-icon>
+                </mat-button-toggle>
+            </mat-button-toggle-group>
+             <button mat-raised-button color="primary" class="mx-3" (click)="onDownloadExcel()">
+                הורדת קובץ לטעינה<mat-icon class="me-2">download</mat-icon>
+            </button>
+            <button mat-raised-button
+              color="primary"
+              (click)="onTriggerExcel()">
+        <input #excelFileInput
+               type="file"
+               accept=".xlsx"
+               hidden="hidden"
+               (change)="onExportExcel($event)"
+               [hidden]="true"/>
+        <span>העלאת אקסל עצמיות</span>
+        <mat-icon>upload_file</mat-icon>
+      </button>
+        </div>
+        <div>
+            <mat-form-field class="ms-3">
+                <input matInput [matDatepicker]="picker" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="סינון מתאריך" [(ngModel)]="appCtx.FilterStartDate">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field>
+                <input matInput [matDatepicker]="picker1" (dateChange)="onLoadData()" appConvertTimezone
+                    placeholder="עד תאריך" [(ngModel)]="appCtx.FilterEndDate">
+                <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+                <mat-datepicker touchUi="true" #picker1></mat-datepicker>
+            </mat-form-field>
+        </div>
+
+    </div>
+    <div class="list" *ngIf="selectedView == 'list'">
+        <table mat-table [dataSource]="ReportedActivityDS" class="mat-elevation-z8" matSort>
+
+            <ng-container matColumnDef="AssignerName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>רכז</th>
+                <td mat-cell *matCellDef="let element"> {{element.AssignerName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Total">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>סה"כ פעילויות</th>
+                <td mat-cell *matCellDef="let element"> {{element.Total}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Done">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>בוצעו</th>
+                <td mat-cell *matCellDef="let element"> {{element.Done}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ManagerPending">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>בהמתנה לאישור מנהל פרויקט</th>
+                <td mat-cell *matCellDef="let element"> {{element.ManagerPending}} </td>
+            </ng-container>
+
+            <!-- <ng-container matColumnDef="AdministrationConfirm">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>אושרו ע"י מנהלת</th>
+                <td mat-cell *matCellDef="let element"> {{element.AdministrationConfirm}} </td>
+            </ng-container> -->
+
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="onRouteCoordinatorReproted(row.AssignerId)">
+                            <mat-icon>list_alt</mat-icon>
+                            <span>צפיה בפירוט לרכז</span>
+                        </button>
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+    <div *ngIf="selectedView == 'calendar'">
+        <app-activities-calendar-view [activities]="ProjectReportedActivities"></app-activities-calendar-view>
+    </div>
+    <div *ngIf="selectedView == 'map'" class="h-100">
+        <agm-map [latitude]="lat" [longitude]="lng" [zoom]="zoom">
+            <agm-marker *ngFor="let item of ProjectReportedActivities" [latitude]="item.Latitude"
+                [longitude]="item.Longitude"></agm-marker>
+        </agm-map>
+    </div>
+</main>

@@ -1,0 +1,111 @@
+<main class="d-flex flex-column">
+    <h2>רשימת התקשרויות</h2>
+    <div class="serach-panel d-flex justify-content-between mt-3 mb-3">
+        <div class="w-75 d-flex align-items-baseline">
+            <mat-form-field class="w-33 ms-3">
+                <input matInput [(ngModel)]="filterText" (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+            </mat-form-field>
+            <mat-radio-group [(ngModel)]="selectedStatus" (change)="onFilterByStatus($event)">
+                <mat-radio-button [value]="'3001'"> פעיל </mat-radio-button>
+                <mat-radio-button [value]="'3002'" class="mx-3"> לא פעיל </mat-radio-button>
+                <mat-radio-button [value]="'3000'"> הכל </mat-radio-button>
+            </mat-radio-group>
+        </div>
+
+        <div>
+            <button mat-raised-button color="primary" routerLink="/plan/connection" [queryParams]="{ mode: 1}">
+                הוספת התקשרות <mat-icon class="me-2">add_circle</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="list">
+        <table mat-table [dataSource]="supplierConnectionDS" class="mat-elevation-z8" matSort>
+
+            <ng-container matColumnDef="ProjectName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> שם פרוייקט </th>
+                <td mat-cell *matCellDef="let element"> {{element.ProjectName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="StartDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> תחילת התקשרות</th>
+                <td mat-cell *matCellDef="let element"> {{element.StartDate | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="EndDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> סיום התקשרות</th>
+                <td mat-cell *matCellDef="let element"> {{element.EndDate | date: 'dd/MM/yyyy'}} </td>
+            </ng-container>
+
+
+            <ng-container matColumnDef="ProjectManagerName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> מנה"פ </th>
+                <td mat-cell *matCellDef="let element"> {{element.ProjectManagerName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="SupplierName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> ספק </th>
+                <td mat-cell *matCellDef="let element"> {{element.SupplierName}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="BudgetFrame">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> תקציב מסגרת </th>
+                <td mat-cell *matCellDef="let element"> {{element.BudgetFrame}} <span
+                        class="align-self-center">&#8362;</span> </td>
+            </ng-container>
+
+            <!-- <ng-container matColumnDef="TotalPeakEvents">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> אירועי שיא </th>
+                <td mat-cell *matCellDef="let element"> {{element.TotalPeakEvents}} </td>
+            </ng-container> -->
+
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> סטאטוס </th>
+                <td mat-cell *matCellDef="let element"> {{element.Status}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="filter material-icons-outlined">filter_alt</mat-icon>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item routerLink="/plan/connection" [queryParams]="{ mode: 2,id:row.Id}">
+                            <mat-icon>mode_edit</mat-icon>
+                            <span>עריכה</span>
+                        </button>
+                        <button mat-menu-item routerLink="/plan/connection" [queryParams]="{ mode: 0,id:row.Id}">
+                            <mat-icon>visibility</mat-icon>
+                            <span>צפיה</span>
+                        </button>
+                        <button mat-menu-item routerLink="/plan/workplan-activities" [queryParams]="{ id:row.Id}">
+                            <mat-icon>event_available</mat-icon>
+                            <span>תכנית עבודה - פעילויות</span>
+                        </button>
+                        <button mat-menu-item routerLink="/plan/connection-stocks" [queryParams]="{ id:row.Id}">
+                            <mat-icon>local_shipping</mat-icon>
+                            <span>ריכוז פעילויות לאישור</span>
+                        </button>
+                        <!-- <button mat-menu-item routerLink="/plan/financial-approved" [queryParams]="{ id:row.Id}">
+                            <mat-icon>checklist_rtl</mat-icon>
+                            <span>אישור פעילויות לתשלום</span>
+                        </button> -->
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayColumns;">
+            </tr>
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+            </tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+    </div>
+
+</main>

@@ -1,0 +1,52 @@
+<div class="d-flex flex-column">
+    <div class="d-flex justify-content-between">
+      <div>
+        <button mat-raised-button color="primary" (click)="onAddPeakEvent()">
+          <i class="fa fa-plus-circle fa-lg"></i> <span class="me-2">הוסף</span>
+        </button>
+        <button mat-raised-button color="primary" class="me-3" (click)="onUpdatePeakEvent()">
+          <i class="fa fa-pencil fa-lg"></i> <span class="me-2">עדכון</span>
+        </button>
+        <button mat-raised-button color="primary" class="me-3" (click)="onDeletePeakEvent()">
+          <i class="fa fa-trash fa-lg"></i> <span class="me-2">מחק</span>
+        </button>
+      </div>
+      <mat-form-field class="w-25">
+        <input matInput (keyup)="applyFilter($event.target.value)" placeholder="חיפוש">
+      </mat-form-field>
+    </div>
+  
+    <table mat-table [dataSource]="PeakEventDS" class="mat-elevation-z8" matSort>
+  
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          בחירה
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <mat-checkbox (click)="$event.stopPropagation()" [checked]="selectionRows.isSelected(row)"
+            (change)="$event ? selectionRows.toggle(row) : null">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+  
+      <ng-container matColumnDef="Name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> שם פעילות </th>
+        <td mat-cell *matCellDef="let element"> {{element.Name}} </td>
+      </ng-container>
+  
+      <ng-container matColumnDef="Description">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> תיאור </th>
+        <td mat-cell *matCellDef="let element"> {{element.Description}} </td>
+      </ng-container>
+  
+      <tr mat-header-row *matHeaderRowDef="displayColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayColumns;">
+      </tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell fw-bold" colspan="3">לא נמצאו נתונים</td>
+      </tr>
+    </table>
+    <mat-paginator [pageSizeOptions]="[10, 15, 20]" showFirstLastButtons></mat-paginator>
+  
+  </div>
+

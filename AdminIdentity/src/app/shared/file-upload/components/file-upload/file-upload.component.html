@@ -1,0 +1,21 @@
+<div class="form-group">
+  <div>
+    <button mat-raised-button [hidden]="(IsExistFile && !Multiple) || ReadOnly" (click)="onAdd()" color="primary"><i
+        class="fa fa-file-pdf-o fa-lg"></i> {{Title}}</button>
+    <button mat-raised-button [hidden]="!IsExistFile || ReadOnly || Multiple" (click)="onDelete()" color="primary"><i
+        class="fa fa-trash fa-lg"></i> {{Title}}</button>
+  </div>
+  <div class="pt-1">
+    <input #fileInput type="file" name="{{Name}}" accept="{{MimeType}}" hidden="hidden" 
+      (change)="onUploadFile($event.target.files)" [hidden]="true" />
+    <div class="d-flex" [ngClass]="Layout">
+      <div *ngFor="let file of FileArray">
+        <a href="javascript:;;" style="color:dodgerblue" (click)="onDownload(file)">{{file?.Name}}<i
+            [hidden]="!Multiple" (click)="onDelete(file?.FileId)" class="fa fa-trash fa-lg p-1"></i></a></div>
+    </div>
+    <div *ngIf="Required && !IsExistFile" class="text-danger">
+      <small>This field is required.</small>
+    </div>
+  </div>
+  <!-- <button type="submit">send</button> -->
+</div>
